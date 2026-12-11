@@ -1,0 +1,105 @@
+# Solar module SM100/SM200/MS100.. (address 0x30; EMS+ types 0x362/0x364/0x36A/0x38E = ids 866/868/874/910)
+# Offsets cross-checked with EMS-ESP32 solar.cpp (SM100Monitor/Status/Status2/Energy).
+sensor:
+  - platform: ht3_receiver
+    name: "Solar collector temperature"
+    message_id: 866
+    offset: 0
+    size: 2
+    signed: true
+    divisor: 10
+    unit_of_measurement: "°C"
+    device_class: temperature
+  - platform: ht3_receiver
+    name: "Solar storage bottom temperature"
+    message_id: 866
+    offset: 2
+    size: 2
+    divisor: 10
+    unit_of_measurement: "°C"
+    device_class: temperature
+  - platform: ht3_receiver
+    name: "Solar collector 2 temperature (TS7)"
+    message_id: 866
+    offset: 6
+    size: 2
+    signed: true
+    divisor: 10
+    unit_of_measurement: "°C"
+    device_class: temperature
+    disabled_by_default: true
+  # Optional sensors (NaN if not fitted). EMS-ESP: offset 8 = TS14 cylinder middle, 14 = TS3 cylinder middle
+  - platform: ht3_receiver
+    name: "Solar cylinder middle temperature (TS14)"
+    message_id: 866
+    offset: 8
+    size: 2
+    divisor: 10
+    unit_of_measurement: "°C"
+    device_class: temperature
+    disabled_by_default: true
+  - platform: ht3_receiver
+    name: "Solar cylinder middle temperature (TS3)"
+    message_id: 866
+    offset: 14
+    size: 2
+    divisor: 10
+    unit_of_measurement: "°C"
+    device_class: temperature
+    disabled_by_default: true
+  - platform: ht3_receiver
+    name: "Solar pump power"
+    message_id: 868
+    offset: 9
+    size: 1
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+  # Yield: message 910 (0x38E, EMS-ESP "SM100Energy"); hometop_HT3 also decodes the same layout from 873
+  - platform: ht3_receiver
+    name: "Solar yield last hour"
+    message_id: 910
+    offset: 0
+    size: 4
+    divisor: 10
+    unit_of_measurement: "Wh"
+    device_class: energy
+  - platform: ht3_receiver
+    name: "Solar yield day"
+    message_id: 910
+    offset: 4
+    size: 4
+    divisor: 1000
+    unit_of_measurement: "kWh"
+    device_class: energy
+    accuracy_decimals: 2
+  - platform: ht3_receiver
+    name: "Solar yield total"
+    message_id: 910
+    offset: 8
+    size: 4
+    divisor: 10
+    unit_of_measurement: "kWh"
+    device_class: energy
+    state_class: total_increasing
+
+binary_sensor:
+  # NOTE: the two projects disagree on the bit order of 868 offset 3:
+  #   hometop_HT3: 0x02 = collector off, 0x01 = storage full
+  #   EMS-ESP32  : bit0 = collector shutdown, bit1 = cylinder heated
+  # Verify with your system and swap bit: 0 / 1 if needed.
+  - platform: ht3_receiver
+    name: "Solar collector off"
+    message_id: 868
+    offset: 3
+    bit: 1
+  - platform: ht3_receiver
+    name: "Solar storage full"
+    message_id: 868
+    offset: 3
+    bit: 0
+  - platform: ht3_receiver
+    name: "Solar pump"
+    message_id: 874
+    offset: 10
+    mask: 0x04
+    device_class: running

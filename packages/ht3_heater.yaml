@@ -1,0 +1,262 @@
+# Heater (boiler, bus address 0x08 / 0x88)  -- port of msgID_24 / msgID_25 in ht_discode.py
+# `offset` = payload position = (raw_index - 4) of the python decoder.
+sensor:
+  # ---- message 24 (monitor) ----
+  - platform: ht3_receiver
+    name: "Heater flow setpoint"
+    message_id: 24
+    source: 0x08
+    offset: 0
+    size: 1
+    unit_of_measurement: "°C"
+    device_class: temperature
+    accuracy_decimals: 0
+  - platform: ht3_receiver
+    name: "Heater flow temperature"
+    message_id: 24
+    source: 0x08
+    offset: 1
+    size: 2
+    divisor: 10
+    unit_of_measurement: "°C"
+    device_class: temperature
+  - platform: ht3_receiver
+    name: "Heater burner power"
+    message_id: 24
+    source: 0x08
+    offset: 4
+    size: 1
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+  - platform: ht3_receiver
+    name: "Heater storage sensor 1 temperature"
+    message_id: 24
+    source: 0x08
+    offset: 9
+    size: 2
+    divisor: 10
+    unit_of_measurement: "°C"
+    device_class: temperature
+    disabled_by_default: true
+  - platform: ht3_receiver
+    name: "Heater return temperature"
+    message_id: 24
+    source: 0x08
+    offset: 13
+    size: 2
+    divisor: 10
+    unit_of_measurement: "°C"
+    device_class: temperature
+    disabled_by_default: true
+  - platform: ht3_receiver
+    name: "Heater ionisation current"
+    message_id: 24
+    source: 0x08
+    offset: 15
+    size: 2
+    divisor: 10
+    unit_of_measurement: "µA"
+    disabled_by_default: true
+    entity_category: diagnostic
+  - platform: ht3_receiver
+    name: "Heater system pressure"
+    message_id: 24
+    source: 0x08
+    offset: 17
+    size: 1
+    divisor: 10
+    skip_invalid: true
+    unit_of_measurement: "bar"
+    device_class: pressure
+  # offset 11: DHW storage / boiler sensor (EMS-ESP: wwStorageTemp2). Same value as DHW storage temp in your log.
+    disabled_by_default: true
+  - platform: ht3_receiver
+    name: "Heater storage sensor temperature"
+    message_id: 24
+    source: 0x08
+    offset: 11
+    size: 2
+    divisor: 10
+    unit_of_measurement: "°C"
+    device_class: temperature
+  - platform: ht3_receiver
+    name: "Heater burner power max setting"
+    message_id: 24
+    source: 0x08
+    offset: 3
+    size: 1
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+    entity_category: diagnostic
+  # Service/cause code number as shown on the display (e.g. 200 = heating, 284 ...). Cross-checked with EMS-ESP.
+  - platform: ht3_receiver
+    name: "Heater service code number"
+    message_id: 24
+    source: 0x08
+    offset: 20
+    size: 2
+    accuracy_decimals: 0
+    entity_category: diagnostic
+  # ---- message 25 (statistics) ----
+  - platform: ht3_receiver
+    name: "Outdoor temperature"
+    message_id: 25
+    source: 0x08
+    offset: 0
+    size: 2
+    signed: true
+    divisor: 10
+    unit_of_measurement: "°C"
+    device_class: temperature
+  # NaN on boilers without these sensors (0x8000)
+  - platform: ht3_receiver
+    name: "Heater boiler temperature"
+    message_id: 25
+    source: 0x08
+    offset: 2
+    size: 2
+    divisor: 10
+    unit_of_measurement: "°C"
+    device_class: temperature
+    disabled_by_default: true
+  - platform: ht3_receiver
+    name: "Heater exhaust temperature"
+    message_id: 25
+    source: 0x08
+    offset: 4
+    size: 2
+    divisor: 10
+    unit_of_measurement: "°C"
+    device_class: temperature
+    disabled_by_default: true
+  - platform: ht3_receiver
+    name: "Heater pump power"
+    message_id: 25
+    source: 0x08
+    offset: 9
+    size: 1
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+  - platform: ht3_receiver
+    name: "Heater burner starts total"
+    message_id: 25
+    source: 0x08
+    offset: 10
+    size: 3
+    accuracy_decimals: 0
+    state_class: total_increasing
+  - platform: ht3_receiver
+    name: "Heater operating hours total"
+    message_id: 25
+    source: 0x08
+    offset: 13
+    size: 3
+    divisor: 60
+    unit_of_measurement: "h"
+    device_class: duration
+    state_class: total_increasing
+  - platform: ht3_receiver
+    name: "Heater operating hours heating"
+    message_id: 25
+    source: 0x08
+    offset: 19
+    size: 3
+    divisor: 60
+    unit_of_measurement: "h"
+    device_class: duration
+    state_class: total_increasing
+  - platform: ht3_receiver
+    name: "Heater burner starts heating"
+    message_id: 25
+    source: 0x08
+    offset: 22
+    size: 3
+    accuracy_decimals: 0
+    state_class: total_increasing
+  - platform: ht3_receiver
+    name: "Hydraulic switch temperature"
+    message_id: 25
+    source: 0x08
+    offset: 25
+    size: 2
+    divisor: 10
+    unit_of_measurement: "°C"
+    device_class: temperature
+    disabled_by_default: true
+
+binary_sensor:
+  # byte 5 of message 24 (EMS-ESP boilerState): bit0 heating, bit1 DHW, bit2 service, bit3 flame, bit4 pre-heat,
+  # bit5 lockout fault, bit6 blocking fault, bit7 maintenance
+  - platform: ht3_receiver
+    name: "Heating demand active"
+    message_id: 24
+    source: 0x08
+    offset: 5
+    bit: 0
+  - platform: ht3_receiver
+    name: "DHW demand active (heater)"
+    message_id: 24
+    source: 0x08
+    offset: 5
+    bit: 1
+  - platform: ht3_receiver
+    name: "Heater service mode"
+    message_id: 24
+    source: 0x08
+    offset: 5
+    bit: 2
+    disabled_by_default: true
+  - platform: ht3_receiver
+    name: "Burner flame"
+    message_id: 24
+    source: 0x08
+    offset: 5
+    mask: 0x08
+    device_class: heat
+  - platform: ht3_receiver
+    name: "Heater maintenance required"
+    message_id: 24
+    source: 0x08
+    offset: 5
+    mask: 0x80
+    device_class: problem
+  - platform: ht3_receiver
+    name: "Heater blocking fault"
+    message_id: 24
+    source: 0x08
+    offset: 5
+    mask: 0x40
+    device_class: problem
+  - platform: ht3_receiver
+    name: "Heater lockout fault"
+    message_id: 24
+    source: 0x08
+    offset: 5
+    mask: 0x20
+    device_class: problem
+  - platform: ht3_receiver
+    name: "Burner motor"
+    message_id: 24
+    source: 0x08
+    offset: 7
+    bit: 0
+  - platform: ht3_receiver
+    name: "Heating pump"
+    message_id: 24
+    source: 0x08
+    offset: 7
+    bit: 5
+    device_class: running
+  - platform: ht3_receiver
+    name: "3-way valve DHW"
+    message_id: 24
+    source: 0x08
+    offset: 7
+    bit: 6
+  - platform: ht3_receiver
+    name: "DHW circulation pump (heater)"
+    message_id: 24
+    source: 0x08
+    offset: 7
+    bit: 7
+    device_class: running

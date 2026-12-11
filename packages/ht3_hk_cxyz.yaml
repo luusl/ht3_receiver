@@ -1,0 +1,53 @@
+# Heating circuit, RC200/RC300/CW/CR (EMS+ "RC300Monitor" 0x02A5..): messages 677..680 = HK1..HK4
+# Offsets verified against EMS-ESP32 process_RC300Monitor.
+#   packages:
+#     hk1: !include {file: packages/ht3_hk_cxyz.yaml, vars: {hk: "1", msgid: "677"}}
+sensor:
+  - platform: ht3_receiver
+    name: "HK${hk} room temperature"
+    message_id: ${msgid}
+    offset: 0
+    size: 2
+    divisor: 10
+    unit_of_measurement: "°C"
+    device_class: temperature
+  # actual (optimised) target temperature, changes with temporary changes / holiday (EMS-ESP: selTemp)
+  - platform: ht3_receiver
+    name: "HK${hk} room setpoint"
+    message_id: ${msgid}
+    offset: 3
+    size: 1
+    divisor: 2
+    unit_of_measurement: "°C"
+    device_class: temperature
+  - platform: ht3_receiver
+    name: "HK${hk} target flow temperature"
+    message_id: ${msgid}
+    offset: 4
+    size: 1
+    unit_of_measurement: "°C"
+    device_class: temperature
+    accuracy_decimals: 0
+  # setpoint according to the programmed eco/comfort changes (hometop_HT3: Tsoll)
+  - platform: ht3_receiver
+    name: "HK${hk} programmed setpoint"
+    message_id: ${msgid}
+    offset: 6
+    size: 1
+    divisor: 2
+    unit_of_measurement: "°C"
+    device_class: temperature
+  - platform: ht3_receiver
+    name: "HK${hk} temperature level"
+    message_id: ${msgid}
+    offset: 11
+    size: 1
+    accuracy_decimals: 0
+    entity_category: diagnostic
+  - platform: ht3_receiver
+    name: "HK${hk} operation status"
+    message_id: ${msgid}
+    offset: 21
+    size: 1
+    accuracy_decimals: 0
+    entity_category: diagnostic

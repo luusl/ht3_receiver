@@ -1,0 +1,133 @@
+# Domestic hot water -- port of msgID_52 (heater, 0x88) and msgID_27 (setpoint)
+# Note: the original ignores msg 52 from the boiler if payload byte 8 == 0 (boiler without DHW production).
+sensor:
+  - platform: ht3_receiver
+    name: "DHW setpoint"
+    message_id: 52
+    source: 0x08
+    offset: 0
+    size: 1
+    unit_of_measurement: "°C"
+    device_class: temperature
+    accuracy_decimals: 0
+  - platform: ht3_receiver
+    name: "DHW temperature"
+    message_id: 52
+    source: 0x08
+    offset: 1
+    size: 2
+    divisor: 10
+    max_raw: 0x6FFF
+    unit_of_measurement: "°C"
+    device_class: temperature
+  - platform: ht3_receiver
+    name: "DHW storage temperature"
+    message_id: 52
+    source: 0x08
+    offset: 3
+    size: 2
+    divisor: 10
+    max_raw: 0x6FFF
+    unit_of_measurement: "°C"
+    device_class: temperature
+  - platform: ht3_receiver
+    name: "DHW operating hours"
+    message_id: 52
+    source: 0x08
+    offset: 10
+    size: 3
+    divisor: 60
+    unit_of_measurement: "h"
+    device_class: duration
+    state_class: total_increasing
+  - platform: ht3_receiver
+    name: "DHW burner starts"
+    message_id: 52
+    source: 0x08
+    offset: 13
+    size: 3
+    accuracy_decimals: 0
+    state_class: total_increasing
+  # message 27: setpoint "normal" sent by the controller
+  - platform: ht3_receiver
+    name: "DHW setpoint (controller)"
+    message_id: 27
+    offset: 0
+    size: 1
+    unit_of_measurement: "°C"
+    device_class: temperature
+    accuracy_decimals: 0
+
+binary_sensor:
+  - platform: ht3_receiver
+    name: "DHW one-time charge"
+    message_id: 52
+    source: 0x08
+    offset: 5
+    bit: 1
+  - platform: ht3_receiver
+    name: "DHW disinfection"
+    message_id: 52
+    source: 0x08
+    offset: 5
+    bit: 2
+  - platform: ht3_receiver
+    name: "DHW heating active"
+    message_id: 52
+    source: 0x08
+    offset: 5
+    bit: 3
+    device_class: heat
+  - platform: ht3_receiver
+    name: "DHW reheating"
+    message_id: 52
+    source: 0x08
+    offset: 5
+    bit: 4
+  - platform: ht3_receiver
+    name: "DHW temperature OK"
+    message_id: 52
+    source: 0x08
+    offset: 5
+    bit: 5
+  - platform: ht3_receiver
+    name: "DHW active"
+    message_id: 52
+    source: 0x08
+    offset: 5
+    bit: 6
+  - platform: ht3_receiver
+    name: "DHW charge pump"
+    message_id: 52
+    source: 0x08
+    offset: 7
+    bit: 3
+    device_class: running
+  - platform: ht3_receiver
+    name: "DHW circulation pump"
+    message_id: 52
+    source: 0x08
+    offset: 7
+    bit: 2
+    device_class: running
+  # Junkers thermostat DHW charge request (message 467 = 0x01D3, EMS-ESP "JunkersDhw"; seen in your log)
+  - platform: ht3_receiver
+    name: "DHW charge requested (thermostat)"
+    message_id: 467
+    offset: 0
+    bit: 3
+
+text_sensor:
+  # EMS-ESP enum_flow; byte 8 of message 52
+  - platform: ht3_receiver
+    name: "DHW type"
+    message_id: 52
+    source: 0x08
+    offset: 8
+    entity_category: diagnostic
+    map:
+      0: "off"
+      1: "flow"
+      2: "buffered flow"
+      3: "buffer"
+      4: "layered buffer"

@@ -1,0 +1,54 @@
+# Junkers IPM mixer module (HT3, message 268 = EMS-ESP "IPMStatusMessage" 0x010C).
+# All IPMs use the same message id, the circuit is selected by the sender address:
+#   0x20 = HK1, 0x21 = HK2, 0x22 = HK3, 0x23 = HK4 (they appear as 0xA0.. on the bus)
+#   packages:
+#     ipm1: !include {file: packages/ht3_hk_ipm.yaml, vars: {hk: "1", src: "0x20"}}
+# Verified against hometop_HT3 msgID_268 and EMS-ESP32 mixer.cpp (process_IPMStatusMessage).
+sensor:
+  - platform: ht3_receiver
+    name: "HK${hk} mixer position"
+    message_id: 268
+    source: ${src}
+    offset: 2
+    size: 1
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+  - platform: ht3_receiver
+    name: "HK${hk} mixed flow temperature"
+    message_id: 268
+    source: ${src}
+    offset: 3
+    size: 2
+    divisor: 10
+    unit_of_measurement: "°C"
+    device_class: temperature
+  - platform: ht3_receiver
+    name: "HK${hk} flow setpoint"
+    message_id: 268
+    source: ${src}
+    offset: 5
+    size: 1
+    unit_of_measurement: "°C"
+    device_class: temperature
+    accuracy_decimals: 0
+
+binary_sensor:
+  - platform: ht3_receiver
+    name: "HK${hk} pump"
+    message_id: 268
+    source: ${src}
+    offset: 1
+    bit: 0
+    device_class: running
+
+text_sensor:
+  - platform: ht3_receiver
+    name: "HK${hk} IPM circuit type"
+    message_id: 268
+    source: ${src}
+    offset: 0
+    entity_category: diagnostic
+    map:
+      0: "off"
+      1: "unmixed"
+      2: "mixed"

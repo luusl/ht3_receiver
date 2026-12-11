@@ -1,0 +1,58 @@
+esphome:
+  name: ht3-receiver
+
+esp32:
+  board: esp32dev
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+api:
+ota:
+  - platform: esphome
+logger:
+
+external_components:
+  - source: https://github.com/luusl/ht3_receiver
+    components: [ht3_receiver]
+
+# RX only: HT3_Mini_Adapter data output -> GPIO16, GND -> GND
+uart:
+  id: ht3_uart
+  rx_pin: GPIO16
+  baud_rate: 9600
+  rx_buffer_size: 1024
+
+ht3_receiver:
+  id: ht3
+  uart_id: ht3_uart
+  log_telegrams: true   # prints "id=<msgid>_<offset> src=.. | hex" for every decoded telegram
+
+# Entities (pick what matches your system)
+packages:
+  remote_package:
+    url: https://github.com/luusl/ht3_receiver
+    files:
+      - path: packages/ht3_heater.yaml
+      - path: packages/ht3_dhw.yaml
+      - path: packages/ht3_solar.yaml
+      # Heating circuit(s): Fxyz-type controllers (FW100/FW200/FR...) use 367..370 ...
+      - path: packages/ht3_hk_fxyz.yaml
+        vars: {hk: "1", msgid: "367"}
+      # ... Cxyz/EMS controllers (CW100/CW400/CR10) use 677..680 (+727..730 for mixer modules):
+#     - path: packages/ht3_hk_cxyz.yaml
+#       vars: {hk: "1", msgid: "677"}}
+#     - path: packages/ht3_hk_mixer.yaml
+#       vars: {hk: "1", msgid: "727"}}
+      # Junkers IPM mixer (HT3):
+#     - path: packages/ht3_hk_ipm.yaml
+#       vars: {hk: "2", src: "0x21"}}
+
+# Handy while reverse-engineering: raw hex of one message id
+text_sensor:
+  - platform: ht3_receiver
+    name: "Raw message 24"
+    message_id: 24
+    entity_category: diagnostic
+    disabled_by_default: true

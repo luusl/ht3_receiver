@@ -1,0 +1,36 @@
+# Heating circuit, Junkers FW/FR/FB thermostats (EMS-ESP: "JunkersMonitor" 0x016F..0x0172):
+# messages 367..370 = HK1..HK4.  Verified against hometop_HT3 and EMS-ESP32 (process_JunkersMonitor).
+#   packages:
+#     hk1: !include {file: packages/ht3_hk_fxyz.yaml, vars: {hk: "1", msgid: "367"}}
+sensor:
+  # Offset 1 ("operation status" in hometop_HT3) stayed 2 in both heat and eco mode in real traffic and is not
+  # decoded by EMS-ESP, so it is not exposed here. Add it yourself if you find a meaning for it.
+  - platform: ht3_receiver
+    name: "HK${hk} room setpoint"
+    message_id: ${msgid}
+    offset: 2
+    size: 2
+    divisor: 10
+    unit_of_measurement: "°C"
+    device_class: temperature
+  # EMS-ESP: room temperature of the thermostat (offset 6 instead when a remote FB10/FB100 is used).
+  # UNVERIFIED: on one real system this stayed exactly 29.2 for 9 hours -> compare with the thermostat display.
+  - platform: ht3_receiver
+    name: "HK${hk} room temperature"
+    message_id: ${msgid}
+    offset: 4
+    size: 2
+    divisor: 10
+    unit_of_measurement: "°C"
+    device_class: temperature
+
+text_sensor:
+  # EMS-ESP enum_modetype4 (nofrost, eco, heat) with start offset 1
+  - platform: ht3_receiver
+    name: "HK${hk} mode type"
+    message_id: ${msgid}
+    offset: 0
+    map:
+      1: "nofrost"
+      2: "eco"
+      3: "heat"

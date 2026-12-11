@@ -1,0 +1,44 @@
+# EMS+ mixer module (MM100/MM200, "MMPLUSStatusMessage" 0x02D7..): messages 727..730 = HK1..HK4
+# Verified against EMS-ESP32 mixer.cpp.
+#   packages:
+#     hk1_mixer: !include {file: packages/ht3_hk_mixer.yaml, vars: {hk: "1", msgid: "727"}}
+sensor:
+  - platform: ht3_receiver
+    name: "HK${hk} mixer position"
+    message_id: ${msgid}
+    offset: 2
+    size: 1
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+  - platform: ht3_receiver
+    name: "HK${hk} mixed flow temperature"
+    message_id: ${msgid}
+    offset: 3
+    size: 2
+    divisor: 10
+    unit_of_measurement: "°C"
+    device_class: temperature
+  - platform: ht3_receiver
+    name: "HK${hk} flow setpoint"
+    message_id: ${msgid}
+    offset: 5
+    size: 1
+    unit_of_measurement: "°C"
+    device_class: temperature
+    accuracy_decimals: 0
+  - platform: ht3_receiver
+    name: "HK${hk} flow rate"
+    message_id: ${msgid}
+    offset: 9
+    size: 2
+    unit_of_measurement: "l/h"
+    accuracy_decimals: 0
+    disabled_by_default: true
+
+binary_sensor:
+  - platform: ht3_receiver
+    name: "HK${hk} pump"
+    message_id: ${msgid}
+    offset: 0
+    bit: 0
+    device_class: running
