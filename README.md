@@ -8,8 +8,7 @@ as ESPHome entities. No TX is used.
 ## Use it straight from GitHub (no local copy)
 ```yaml
 external_components:
-  - source: https://github.com/luusl/ht3_receiver
-    components: [ht3_receiver]
+  - source: github://luusl/ht3_receiver
 
 uart:
   id: ht3_uart

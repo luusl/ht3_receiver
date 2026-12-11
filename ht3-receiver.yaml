@@ -14,8 +14,7 @@ ota:
 logger:
 
 external_components:
-  - source: https://github.com/luusl/ht3_receiver
-    components: [ht3_receiver]
+  - source: github://luusl/ht3_receiver
 
 # RX only: HT3_Mini_Adapter data output -> GPIO16, GND -> GND
 uart:
