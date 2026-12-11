@@ -95,7 +95,7 @@ void Ht3Receiver::setup() {
   this->last_rx_us_ = micros();
   this->set_interval("ht3_stats", 60000, [this]() {
     const auto &p = this->parser_;
-    ESP_LOGD(TAG, "messages=%u (+%u/min) | dropped: %u bytes (no-header=%u, unparsed-heads=%u, overflow=%u) | no-break=%u | implausible=%u",
+    ESP_LOGD(TAG, "messages=%lu (+%lu/min) | dropped: %lu bytes (no-header=%lu, unparsed-heads=%lu, overflow=%lu) | no-break=%lu | implausible=%lu",
              p.messages(), p.messages() - this->last_msgs_, p.dropped_bytes(), p.dropped_align(), p.unparsed(),
              p.dropped_bytes() - p.dropped_align() - p.unparsed(), p.nobreak(), p.implausible());
     if (p.implausible() > 0) {
@@ -103,7 +103,7 @@ void Ht3Receiver::setup() {
                (unsigned) p.last_implausible_id());
     }
     if (p.unparsed() != this->last_unparsed_ && !p.last_unparsed_head().empty()) {
-      ESP_LOGD(TAG, "  last unparsed head (+%u in the last minute): %s", p.unparsed() - this->last_unparsed_,
+      ESP_LOGD(TAG, "  last unparsed head (+%lu in the last minute): %s", p.unparsed() - this->last_unparsed_,
                hex_str(p.last_unparsed_head().data(), p.last_unparsed_head().size()).c_str());
     }
     if (p.messages() == 0 && p.dropped_bytes() > 2000) {
@@ -175,7 +175,7 @@ void Ht3Receiver::dispatch_(const ht3::StreamParser::Message &m) {
 
 void Ht3Receiver::dump_config() {
   ESP_LOGCONFIG(TAG, "HT3 receiver (passive, RX only; port of hometop_HT3 'pure raw-data' decoding)");
-  ESP_LOGCONFIG(TAG, "  Idle flush: %u us", this->idle_flush_us_);
+  ESP_LOGCONFIG(TAG, "  Idle flush: %lu us", this->idle_flush_us_);
   ESP_LOGCONFIG(TAG, "  Listeners: %u", (unsigned) this->listeners_.size());
 }
 
